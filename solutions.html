@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Solutions for Yambo</title>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <script src="https://kit.fontawesome.com/a2d9d6b6f0.js" crossorigin="anonymous"></script>
+  <!-- Stripe -->
+  <script src="https://js.stripe.com/v3/"></script>
+  <!-- Embedded CSS -->
+  <style>
+    /* ===========================
+       RESET + BASE
+    =========================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      scroll-behavior: smooth;
+    }
+
+    /* ===========================
+       BACKGROUND THEMES
+    =========================== */
+    .daytime-bg {
+      background: linear-gradient(to bottom right, #172554, #1e3a8a, #164e63);
+    }
+
+    .nighttime-bg {
+      background: linear-gradient(to bottom right, #020617, #1e3a8a, #312e81);
+    }
+
+    /* ===========================
+       NAV
+    =========================== */
+    .main-nav {
+      position: fixed;
+      width: 100%;
+      top: 0;
+      -webkit-backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      background: rgba(23, 37, 84, 0.75);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+      z-index: 50;
+    }
+
+    .main-nav a {
+      color: #d4e9ff;
+      transition: .2s;
+    }
+
+    .main-nav a:hover {
+      color: #67e8f9;
+    }
+
+    .main-nav .active {
+      color: #67e8f9;
+    }
+
+    .logo {
+      font-size: 1.7rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #67e8f9, #93c5fd, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .desktop-menu a {
+      font-size: 0.95rem;
+    }
+
+    .mobile-menu-btn {
+      color: white;
+      font-size: 1.3rem;
+    }
+
+    .mobile-dropdown {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 1rem;
+      background: rgba(10, 20, 50, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      margin: 0.4rem;
+    }
+
+    .mobile-dropdown a {
+      color: #e5f6ff;
+      font-size: 1rem;
+    }
+
+    /* Hide desktop menu on mobile */
+    @media (max-width: 768px) {
+      .desktop-menu { display: none; }
+    }
+
+    /* Hide mobile menu button on desktop */
+    @media (min-width: 769px) {
+      .mobile-menu-btn { display: none; }
+    }
+
+    /* ===========================
+       HERO
+    =========================== */
+    .hero {
+      padding: 160px 20px 60px;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3rem); /* Responsivo */
+      font-weight: 800;
+      background: linear-gradient(to right, #67e8f9, #93c5fd, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: pulse 4s infinite;
+    }
+
+    .hero-sub {
+      color: rgba(202, 244, 255, 0.85);
+      max-width: 700px;
+      margin: 12px auto 0;
+      font-size: 1.1rem;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: .6; }
+    }
+
+    /* ===========================
+       CARDS
+    =========================== */
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 1.4rem;
+      border: 1px solid rgba(34, 211, 238, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #67e8f9;
+      margin-bottom: .5rem;
+    }
+
+    /* ===========================
+       BUTTONS
+    =========================== */
+    .btn-primary {
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+      padding: .7rem 1rem;
+      border-radius: 999px;
+      color: white;
+      font-weight: 600;
+      display: inline-flex;
+      gap: .4rem;
+      align-items: center;
+      font-size: .9rem;
+      transition: .2s;
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: .6rem 1rem;
+      border-radius: 12px;
+      color: #cdebf7;
+      transition: .2s;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* ===========================
+       THEME TOGGLE
+    =========================== */
+    .theme-toggle {
+      position: fixed;
+      top: 90px;
+      right: 20px;
+      background: rgba(255,255,255,0.08);
+      padding: .7rem;
+      border-radius: 50%;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      z-index: 50;
+      transition: .2s;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.15);
+      background: rgba(255,255,255,0.15);
+    }
+
+    /* ===========================
+       PARTICLES
+    =========================== */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .float-particle {
+      position: absolute;
+      background: rgba(0, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: floatParticle infinite ease-in-out;
+      filter: blur(2px);
+      will-change: transform; /* Optimización GPU */
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-25px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* ===========================
+       WAVES
+    =========================== */
+    #waves-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .wave-ring {
+      border: 2px solid rgba(34,211,238,0.5);
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform, opacity; /* Optimización */
+    }
+
+    /* ===========================
+       FOOTER
+    =========================== */
+    .footer {
+      width: 100%;
+      text-align: center;
+      padding: 1.2rem;
+      background: rgba(10, 20, 40, 0.5);
+      border-top: 1px solid rgba(34,211,238,0.2);
+      color: #8bdfff;
+      margin-top: 3rem;
+      backdrop-filter: blur(10px);
+    }
+
+    /* ===========================
+       FORM STYLES
+    =========================== */
+    form label {
+      color: #67e8f9;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    form input, form select {
+      padding: 0.5rem;
+      border-radius: 4px;
+      background: transparent;
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      color: white;
+      width: 100%;
+      margin-bottom: 0.75rem;
+    }
+
+    form input.invalid {
+      border-color: red;
+    }
+
+    #payment-element {
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      padding: 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+    }
+
+    #payment-message {
+      color: red;
+      margin-top: 0.5rem;
+    }
+
+    .spinner {
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #3498db;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ===========================
+       MODAL
+    =========================== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-content {
+      background: rgba(255,255,255,0.1);
+      padding: 1rem;
+      border-radius: 12px;
+      max-width: 80%;
+      text-align: center;
+    }
+
+    .modal img {
+      max-width: 100%;
+      border-radius: 8px;
+    }
+
+    /* ===========================
+       MAP BOX
+    =========================== */
+    #interactive-map {
+      height: 400px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body>
+<div id="app" class="min-h-screen daytime-bg text-white transition-all duration-700">
+  <!-- NAV -->
+  <nav class="main-nav">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="logo">YAMBO</a>
+      <div class="desktop-menu flex gap-6">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="social.html">Social</a>
+        <a href="economic.html">Economic</a>
+        <a href="solutions.html" class="active">Solutions</a>
+        <a href="gallery.html">Gallery</a>
+      </div>
+      <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle mobile menu">
+        <i class="fa-solid fa-bars text-xl"></i>
+      </button>
+    </div>
+    <div id="mobile-dropdown" class="mobile-dropdown hidden">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="social.html">Social</a>
+      <a href="economic.html">Economic</a>
+      <a class="active" href="solutions.html">Solutions</a>
+      <a href="gallery.html">Gallery</a>
+    </div>
+  </nav>
+  <!-- PARTICLES -->
+  <div id="particles"></div>
+  <!-- WAVES -->
+  <div id="waves-container"></div>
+  <!-- THEME -->
+  <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+    <i id="moon-icon" class="fa-solid fa-moon text-xl"></i>
+    <i id="sun-icon" class="fa-solid fa-sun text-xl hidden"></i>
+  </button>
+  <!-- HERO -->
+  <header class="hero">
+    <h1 class="hero-title">Digital Solutions for Yambo</h1>
+    <p class="hero-sub">Un ecosistema digital completo: turismo, cultura, negocios y tecnología.</p>
+    <div class="flex gap-4 justify-center mt-4">
+      <a href="#proposals" class="btn-primary"><i class="fa-solid fa-lightbulb"></i> Proposals</a>
+      <a href="#team" class="btn-ghost"><i class="fa-solid fa-users"></i> Team</a>
+    </div>
+  </header>
+  <!-- CONTENT -->
+  <main class="px-4 pb-24 relative z-20">
+    <!-- PROPOSALS -->
+    <section id="proposals" class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-8 mb-12">
+      <div class="card">
+        <h2 class="card-title">1. Official Tourist Webpage</h2>
+        <p class="text-cyan-200/90 mb-2">Actividades disponibles: Galerías, Historia, Mapa, Reservas.</p>
+        <!-- Compact Reservation Form -->
+        <form id="reservation-form" class="mt-2 grid grid-cols-2 gap-2">
+          <label for="activity">Actividad</label>
+          <select id="activity" class="col-span-2" required>
+            <option value="">Actividad</option>
+            <option value="Visita a la Laguna">Visita ($10/p)</option>
+            <option value="Senderismo en Rutas">Senderismo ($15/p)</option>
+            <option value="Taller de Artesanías">Taller ($20/p)</option>
+            <option value="Visita a Negocios Locales">Negocios ($5/p)</option>
+          </select>
+          <label for="date">Fecha</label>
+          <input type="date" id="date" required>
+          <label for="people">Personas</label>
+          <input type="number" id="people" min="1" value="1" required>
+          <label for="email">Email</label>
+          <input type="email" id="email" class="col-span-2" placeholder="Email" required>
+          <div id="payment-element" class="col-span-2"></div>
+          <p id="total-amount" class="text-cyan-200/90 col-span-2">Total: $0</p>
+          <button type="submit" id="submit" class="btn-primary col-span-2">
+            <div class="spinner hidden" id="spinner"></div>
+            <span id="button-text">Reservar/Pagar</span>
+          </button>
+          <div id="payment-message" class="col-span-2"></div>
+        </form>
+        <div class="mt-3 flex gap-3">
+          <button onclick="showMockup()" class="btn-primary">Mockup</button>
+          <a href="https://philjournalsci.dost.gov.ph/wp-content/uploads/2025/07/looking_from_above_the_7_crater_lakes_arrangements_.pdf" download class="btn-ghost">PDF</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">2. Virtual Tour of Yambo</h2>
+        <p class="text-cyan-200/90">Explora Yambo con un tour virtual, incluyendo vistas de miradores, negocios y senderos.</p>
+        <img src="https://c8.alamy.com/comp/2G1C22Y/panoramic-view-boats-sailing-in-the-yambo-lagoon-on-a-sunny-day-near-the-city-of-salcedo-in-the-province-of-cotopaxi-ecuador-2G1C22Y.jpg" alt="Panoramic view of Laguna de Yambo" class="w-full rounded-lg">
+      </div>
+    </section>
+    <!-- TEAM -->
+    <section id="team" class="max-w-6xl mx-auto mb-16">
+      <div class="card">
+        <h3 class="card-title">Team (5 Members)</h3>
+        <ol class="list-decimal ml-5 text-cyan-200/90 space-y-1">
+          <li>Frontend & UI</li>
+          <li>Mapas & GeoData</li>
+          <li>Historia & Cultura</li>
+          <li>Integración Digital</li>
+          <li>Testing & Deploy</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+  <!-- FOOTER -->
+<footer class="relative py-12 bg-gradient-to-t from-blue-950 to-transparent">
+            <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-50"></div>
+            <p class="text-center text-cyan-300/70 text-sm">Names: <b>Valentina Calle</b>-Mirinduchis_24-, <b>Jorge Guallichico</b>-satarno_infinito, <b>Caroline Medrano</b>-by_chilix22-Mora, <b>Matheo Tipan</b>-ToxDeYT, <b>Matías Usuay</b>-MAUDJ0- Mr.Usuya</p>
+            <p class="text-center text-cyan-300/70 text-sm">© 2024 Yambo Lagoon <b>satarno_infinito</b></p>
+        </footer>
+
+  <!-- Mockup Modal -->
+  <div id="mockup-modal" class="modal hidden">
+    <div class="modal-content">
+      <img src="https://cdn.prod.website-files.com/667b1a358e823cfd845b5c67/67eda4d216dd894c3442516b_Splash%20Lagoon%20%E2%80%93%20Mockup%20featured.webp" alt="Website Mockup">
+      <button onclick="closeModal()" class="btn-primary mt-2">Cerrar</button>
+    </div>
+  </div>
+
+</div>
+<!-- Embedded JS -->
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+
+  /* ===================== PARTICLES ===================== */
+  (function () {
+    const el = document.getElementById("particles");
+    if (!el) return;
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement("div");
+      p.className = "float-particle";
+      const s = Math.random() * 3 + 1;
+      p.style.cssText = `
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        width:${s}px;height:${s}px;
+        animation-duration:${8+Math.random()*6}s;
+        animation-delay:${Math.random()*3}s;
+      `;
+      el.appendChild(p);
+    }
+  })();
+
+  /* ======================= WAVES ======================== */
+  (function () {
+    const el = document.getElementById("waves-container");
+    if (!el) return;
+    let last = 0;
+    document.addEventListener("mousemove", (e) => {
+      const now = Date.now();
+      if (now - last < 160 || Math.random() < 0.7) return;
+      last = now;
+      const w = document.createElement("div");
+      w.className = "wave-ring";
+      w.style.left = e.clientX + "px";
+      w.style.top = e.clientY + "px";
+      el.appendChild(w);
+      let sc = 0;
+      (function anim() {
+        sc += 0.045;
+        const size = sc * 70;
+        w.style.width = size + "px";
+        w.style.height = size + "px";
+        w.style.opacity = 1 - sc / 1.5;
+        sc < 1.5 ? requestAnimationFrame(anim) : w.remove();
+      })();
+    });
+  })();
+
+  /* ===================== MOBILE MENU ===================== */
+  (function () {
+    const btn = document.getElementById("mobile-menu-btn");
+    const menu = document.getElementById("mobile-dropdown");
+    if (!btn || !menu) return;
+    btn.onclick = () => {
+      menu.classList.toggle("hidden");
+      menu.classList.toggle("flex");
+    };
+  })();
+
+  /* ====================== THEME SWITCH ====================== */
+  (function () {
+    const btn = document.getElementById("theme-toggle");
+    const app = document.getElementById("app");
+    if (!btn || !app) return;
+    btn.onclick = () => {
+      app.classList.toggle("nighttime-bg");
+      app.classList.toggle("daytime-bg");
+      document.getElementById("moon-icon").classList.toggle("hidden");
+      document.getElementById("sun-icon").classList.toggle("hidden");
+    };
+  })();
+
+  /* =================== EXPORT (DEMO) =================== */
+  window.exportGeoJSON = () =>
+    console.log("Export GeoJSON (DEMO). Para export real usar plugins o backend.");
+
+  /* ===================== STRIPE SETUP ===================== */
+  const stripe = Stripe('pk_test_TYooMQauvdEDq54NiTphI7jx');
+  let elements;
+
+  // Simulate client secret (in production, fetch from server)
+  const clientSecret = 'pi_test_secret'; // Placeholder for demo
+
+  const appearance = { theme: 'stripe' };
+  elements = stripe.elements({ appearance, clientSecret });
+
+  const paymentElementOptions = { layout: "tabs" };
+  const paymentElement = elements.create("payment", paymentElementOptions);
+  paymentElement.mount("#payment-element");
+
+  /* ===================== RESERVATION FORM ===================== */
+  const form = document.getElementById('reservation-form');
+  if (form) {
+    const activitySelect = document.getElementById('activity');
+    const peopleInput = document.getElementById('people');
+    const totalAmount = document.getElementById('total-amount');
+
+    function calculateTotal() {
+      const activity = activitySelect.value;
+      const people = parseInt(peopleInput.value) || 0;
+      let price = 0;
+      if (activity.includes('$10')) price = 10;
+      else if (activity.includes('$15')) price = 15;
+      else if (activity.includes('$20')) price = 20;
+      else if (activity.includes('$5')) price = 5;
+      totalAmount.textContent = `Total: $${price * people}`;
+    }
+
+    activitySelect.addEventListener('change', calculateTotal);
+    peopleInput.addEventListener('input', calculateTotal);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let valid = true;
+
+      // Reset invalid classes
+      form.querySelectorAll('input, select').forEach(el => el.classList.remove('invalid'));
+      document.getElementById('payment-message').textContent = '';
+
+      // Validate activity
+      const activity = document.getElementById('activity');
+      if (!activity.value) {
+        valid = false;
+        activity.classList.add('invalid');
+      }
+
+      // Validate date
+      const dateInput = document.getElementById('date');
+      if (!dateInput.value) {
+        valid = false;
+        dateInput.classList.add('invalid');
+      } else {
+        const selectedDate = new Date(dateInput.value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (selectedDate < today) {
+          valid = false;
+          dateInput.classList.add('invalid');
+          alert('La fecha debe ser en el futuro.');
+        }
+      }
+
+      // Validate people
+      const people = document.getElementById('people');
+      if (!people.value || people.value < 1) {
+        valid = false;
+        people.classList.add('invalid');
+      }
+
+      // Validate email
+      const email = document.getElementById('email');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email.value || !emailRegex.test(email.value)) {
+        valid = false;
+        email.classList.add('invalid');
+      }
+
+      if (valid) {
+        setLoading(true);
+        const { error } = await stripe.confirmPayment({
+          elements,
+          confirmParams: {
+            return_url: window.location.href // Demo return
+          }
+        });
+
+        if (error.type === "card_error" || error.type === "validation_error") {
+          showMessage(error.message);
+        } else {
+          showMessage("An unexpected error occurred.");
+        }
+        setLoading(false);
+      } else {
+        alert('Por favor, corrija los campos inválidos.');
+      }
+    });
+  }
+
+  // UI helpers
+  function showMessage(messageText) {
+    const messageContainer = document.querySelector("#payment-message");
+    messageContainer.textContent = messageText;
+    setTimeout(() => {
+      messageContainer.textContent = "";
+    }, 4000);
+  }
+
+  function setLoading(isLoading) {
+    const submitBtn = document.querySelector("#submit");
+    const spinner = document.querySelector("#spinner");
+    const buttonText = document.querySelector("#button-text");
+
+    if (isLoading) {
+      submitBtn.disabled = true;
+      spinner.classList.remove("hidden");
+      buttonText.classList.add("hidden");
+    } else {
+      submitBtn.disabled = false;
+      spinner.classList.add("hidden");
+      buttonText.classList.remove("hidden");
+    }
+  }
+
+  /* ===================== MOCKUP MODAL ===================== */
+  window.showMockup = () => {
+    document.getElementById('mockup-modal').classList.remove('hidden');
+  };
+
+  window.closeModal = () => {
+    document.getElementById('mockup-modal').classList.add('hidden');
+  };
+
+  });
+</script>
+</body>
+</html>
